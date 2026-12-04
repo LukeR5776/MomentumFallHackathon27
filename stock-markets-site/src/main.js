@@ -1,9 +1,10 @@
 import {
-  makeSeries,
-  mountSessionChart,
-  mountSparkline,
-  mountCompareChart,
-} from './charts.js';
+  mountTickerTape,
+  mountAdvancedChart,
+  mountMarketOverview,
+  mountMiniSymbol,
+  mountMarketQuotes,
+} from './live-markets.js';
 
 const yearEl = document.getElementById('year');
 if (yearEl) {
@@ -24,50 +25,41 @@ if ('IntersectionObserver' in window) {
         io.unobserve(entry.target);
       }
     },
-    { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
+    { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
   );
   revealEls.forEach((el) => io.observe(el));
 } else {
   revealEls.forEach((el) => el.classList.add('is-visible'));
 }
 
-/* Illustrative charts */
-const sessionCanvas = document.getElementById('session-chart');
-const sessionReadout = document.getElementById('session-readout');
-if (sessionCanvas) {
-  mountSessionChart(sessionCanvas, {
-    series: makeSeries(52, 42, 5412, 0.0085),
-    labelEl: sessionReadout,
+/* Live market widgets */
+mountTickerTape(document.getElementById('tv-ticker'));
+
+let currentSymbol = 'FOREXCOM:NSXUSD';
+const chartHost = document.getElementById('tv-advanced');
+const symbolLabel = document.getElementById('live-symbol-label');
+
+function remountChart(symbol) {
+  currentSymbol = symbol;
+  if (symbolLabel) symbolLabel.textContent = `${symbol} · 5m · live`;
+  mountAdvancedChart(chartHost, symbol);
+}
+
+remountChart(currentSymbol);
+
+document.querySelectorAll('.symbol-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.symbol-btn').forEach((b) => b.classList.remove('is-active'));
+    btn.classList.add('is-active');
+    remountChart(btn.getAttribute('data-symbol') || 'FOREXCOM:NSXUSD');
   });
-}
-
-const compareCanvas = document.getElementById('compare-chart');
-if (compareCanvas) {
-  mountCompareChart(compareCanvas);
-}
-
-const sparkMap = {
-  spx: { seed: 3, base: 5400, up: true },
-  ndx: { seed: 9, base: 17000, up: true },
-  dji: { seed: 14, base: 39200, up: false },
-  ukx: { seed: 21, base: 8100, up: true },
-  nk: { seed: 27, base: 38600, up: false },
-};
-
-document.querySelectorAll('canvas[data-spark]').forEach((canvas) => {
-  const key = canvas.getAttribute('data-spark');
-  const cfg = sparkMap[key];
-  if (!cfg) return;
-  const series = makeSeries(28, cfg.seed, cfg.base, 0.01);
-  // Force last direction to match displayed %
-  if (cfg.up && series[series.length - 1].close < series[0].close) {
-    series.reverse();
-  }
-  if (!cfg.up && series[series.length - 1].close > series[0].close) {
-    series.reverse();
-  }
-  mountSparkline(canvas, series, cfg.up);
 });
+
+mountMarketOverview(document.getElementById('tv-overview'));
+mountMiniSymbol(document.getElementById('tv-mini-spx'), 'FOREXCOM:SPXUSD');
+mountMiniSymbol(document.getElementById('tv-mini-ndx'), 'FOREXCOM:NSXUSD');
+
+mountMarketQuotes(document.getElementById('quote-strip'));
 
 /* Subscribe form — local demo only */
 const form = document.getElementById('subscribe-form');
@@ -82,7 +74,7 @@ form?.addEventListener('submit', (event) => {
   }
   if (status) {
     status.textContent =
-      'Thanks — this demo records nothing. Meridian briefings are illustrative only.';
+      'Thanks — this demo records nothing. Meridian is editorial only.';
   }
   form.reset();
 });

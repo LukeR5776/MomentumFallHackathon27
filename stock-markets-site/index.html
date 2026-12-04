@@ -5,12 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Meridian — an editorial guide to stock markets as craft, clarity, and discovery. Sample charts only; not financial advice."
+      content="Meridian — live market charts and editorial clarity on indices. Not financial advice."
     />
-    <title>Meridian — Markets, clearly</title>
+    <title>Meridian — Live markets, clearly</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://s3.tradingview.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Syne:wght@500;600;700;800&display=swap"
       rel="stylesheet"
@@ -20,6 +21,18 @@
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
+    <!-- Live ticker — MarketWatch / Nasdaq energy -->
+    <div class="ticker-bar" aria-label="Live market ticker">
+      <div class="ticker-bar__live">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        LIVE
+      </div>
+      <div
+        id="tv-ticker"
+        class="tradingview-widget-container ticker-bar__widget"
+      ></div>
+    </div>
+
     <header class="site-header">
       <div class="site-header__inner">
         <a class="brand" href="#top" aria-label="Meridian home">
@@ -27,9 +40,9 @@
           <span class="brand__name">Meridian</span>
         </a>
         <nav class="nav" aria-label="Primary">
+          <a href="#live">Live chart</a>
+          <a href="#board">Board</a>
           <a href="#craft">Craft</a>
-          <a href="#session">Session</a>
-          <a href="#indices">Indices</a>
           <a href="#stories">Stories</a>
         </nav>
         <a class="btn btn--ghost" href="#subscribe">Begin reading</a>
@@ -37,7 +50,6 @@
     </header>
 
     <main id="main">
-      <!-- Full-bleed hero: photo plane + brand composition -->
       <section class="hero" id="top" aria-labelledby="hero-title">
         <div class="hero__media" aria-hidden="true">
           <img
@@ -51,219 +63,169 @@
         <div class="hero__veil" aria-hidden="true"></div>
         <div class="hero__copy" data-reveal>
           <p class="brand-lockup">Meridian</p>
-          <h1 id="hero-title">Markets made legible.</h1>
+          <h1 id="hero-title">Markets in motion.</h1>
           <p class="hero__lede">
-            An editorial lens on indices, discovery, and the quiet craft of
-            reading price without the noise.
+            Live charts, index boards, and editorial clarity—built like the desks
+            at MarketWatch, Nasdaq, and CNN Markets, without the noise.
           </p>
           <div class="cta-group">
-            <a class="btn btn--primary" href="#session">Watch a sample session</a>
-            <a class="btn btn--on-dark" href="#indices">Browse indices</a>
+            <a class="btn btn--primary" href="#live">Open live chart</a>
+            <a class="btn btn--on-dark" href="#board">Scan the board</a>
           </div>
         </div>
       </section>
 
-      <!-- Craft + photograph -->
+      <!-- Live quote board -->
+      <section class="quote-strip-wrap" aria-label="Live market quotes">
+        <div class="quote-strip-wrap__inner">
+          <div class="quote-strip__label">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            Live quotes
+          </div>
+          <div
+            id="quote-strip"
+            class="tradingview-widget-container quote-strip-widget"
+          ></div>
+        </div>
+      </section>
+
+      <!-- LIVE advanced chart — centerpiece -->
+      <section class="section section--live" id="live" aria-labelledby="live-title">
+        <div class="section__inner section__inner--wide">
+          <header class="live-header" data-reveal>
+            <div>
+              <p class="eyebrow eyebrow--live">
+                <span class="pulse-dot" aria-hidden="true"></span>
+                Live market chart
+              </p>
+              <h2 id="live-title">S&amp;P / Nasdaq session, streaming</h2>
+              <p class="section__body">
+                Real-time TradingView chart—candles, volume, moving averages.
+                Switch symbols from the toolbar. Not financial advice.
+              </p>
+            </div>
+            <div class="symbol-switch" role="group" aria-label="Chart symbol">
+              <button type="button" class="symbol-btn is-active" data-symbol="FOREXCOM:NSXUSD">
+                Nasdaq 100
+              </button>
+              <button type="button" class="symbol-btn" data-symbol="FOREXCOM:SPXUSD">
+                S&amp;P 500
+              </button>
+              <button type="button" class="symbol-btn" data-symbol="FOREXCOM:DJI">
+                Dow
+              </button>
+              <button type="button" class="symbol-btn" data-symbol="NASDAQ:AAPL">
+                AAPL
+              </button>
+              <button type="button" class="symbol-btn" data-symbol="NASDAQ:NVDA">
+                NVDA
+              </button>
+            </div>
+          </header>
+
+          <div class="live-shell" data-reveal>
+            <div class="live-shell__chrome">
+              <span class="live-shell__badge">
+                <span class="pulse-dot" aria-hidden="true"></span>
+                LIVE
+              </span>
+              <span class="live-shell__hint" id="live-symbol-label">FOREXCOM:NSXUSD · 5m</span>
+            </div>
+            <div
+              id="tv-advanced"
+              class="tradingview-widget-container live-chart"
+            ></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Market board — overview + mini charts -->
+      <section class="section section--board" id="board" aria-labelledby="board-title">
+        <div class="section__inner section__inner--wide">
+          <header class="section__header" data-reveal>
+            <p class="eyebrow">Market board</p>
+            <h2 id="board-title">Indices, shares, futures</h2>
+            <p class="section__body">
+              Live overview in the style of a markets desk—tap a row to deepen
+              the read in the chart above.
+            </p>
+          </header>
+
+          <div class="board-grid">
+            <div class="board-panel board-panel--overview" data-reveal>
+              <div
+                id="tv-overview"
+                class="tradingview-widget-container board-panel__widget"
+              ></div>
+            </div>
+            <div class="board-side" data-reveal data-reveal-delay="80">
+              <div class="board-panel board-panel--mini">
+                <div
+                  id="tv-mini-spx"
+                  class="tradingview-widget-container board-panel__widget"
+                ></div>
+              </div>
+              <div class="board-panel board-panel--mini">
+                <div
+                  id="tv-mini-ndx"
+                  class="tradingview-widget-container board-panel__widget"
+                ></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Craft -->
       <section class="section section--craft" id="craft" aria-labelledby="craft-title">
         <div class="craft-grid">
           <figure class="craft-photo" data-reveal>
             <img
               src="/images/craft-desk.jpg"
-              alt="Quiet desk with ledgers and monitors showing abstract charts in soft light"
+              alt="Quiet desk with ledgers and monitors showing charts in soft light"
               width="1152"
               height="864"
               loading="lazy"
             />
-            <figcaption>Atmosphere of the craft — not a trading terminal</figcaption>
+            <figcaption>The craft behind the tape</figcaption>
           </figure>
           <div class="craft-copy" data-reveal data-reveal-delay="80">
             <p class="eyebrow">The craft</p>
             <h2 id="craft-title">Price is a language. Meridian helps you hear it.</h2>
             <p class="section__body">
-              Stock markets are more than tickers and alerts. They are a living
-              record of attention, capital, and collective judgment. Meridian is
-              an editorial space for that atmosphere—charts you can read, photos
-              of the floor, and context over urgency.
+              Live data without the trading-app pressure. Meridian pairs streaming
+              charts with editorial framing—so you see the session the way desks
+              at MarketWatch, Nasdaq, and CNN Markets present it: clear levels,
+              honest labels, human context.
             </p>
+            <ol class="method-list method-list--compact">
+              <li class="method-list__item">
+                <span class="method-list__num" aria-hidden="true">01</span>
+                <div>
+                  <h3>Orient to the index</h3>
+                  <p>Start broad—then drill into a name on the live chart.</p>
+                </div>
+              </li>
+              <li class="method-list__item">
+                <span class="method-list__num" aria-hidden="true">02</span>
+                <div>
+                  <h3>Watch the tape move</h3>
+                  <p>Candles, volume, and averages update as the session unfolds.</p>
+                </div>
+              </li>
+              <li class="method-list__item">
+                <span class="method-list__num" aria-hidden="true">03</span>
+                <div>
+                  <h3>Keep the ledger human</h3>
+                  <p>Charts inform; they do not advise. Trade decisions stay yours.</p>
+                </div>
+              </li>
+            </ol>
           </div>
         </div>
       </section>
 
-      <!-- Animated sample session chart -->
-      <section class="section section--session" id="session" aria-labelledby="session-title">
-        <div class="section__inner section__inner--wide">
-          <header class="section__header" data-reveal>
-            <p class="eyebrow">Sample session</p>
-            <h2 id="session-title">A day drawn as candles</h2>
-            <p class="section__body">
-              Hover the chart to inspect bars. Motion is illustrative—generated
-              sample series, not a live market feed.
-            </p>
-            <p class="sample-banner" role="note">
-              <strong>Sample chart</strong> · Simulated OHLC · Not real-time
-            </p>
-          </header>
-
-          <div class="chart-panel" data-reveal>
-            <div class="chart-panel__meta">
-              <div>
-                <p class="chart-panel__name">Meridian Composite (illustrative)</p>
-                <p class="chart-panel__readout" id="session-readout">Loading sample series…</p>
-              </div>
-              <div class="chart-panel__legend" aria-hidden="true">
-                <span><i class="swatch swatch--up"></i> Advance</span>
-                <span><i class="swatch swatch--down"></i> Decline</span>
-              </div>
-            </div>
-            <canvas
-              id="session-chart"
-              class="chart-canvas chart-canvas--session"
-              role="img"
-              aria-label="Illustrative candlestick chart with volume for a sample market session"
-            ></canvas>
-          </div>
-
-          <div class="compare-block" data-reveal>
-            <div class="compare-block__copy">
-              <h3>Three indices, one frame</h3>
-              <p>
-                Relative paths for a fictional session—normalized to 100 at the open.
-                Green leads; ink and clay trail for contrast.
-              </p>
-              <ul class="compare-legend">
-                <li><i class="swatch swatch--up"></i> Composite</li>
-                <li><i class="swatch swatch--ink"></i> Industrials</li>
-                <li><i class="swatch swatch--down"></i> Cyclicals</li>
-              </ul>
-            </div>
-            <canvas
-              id="compare-chart"
-              class="chart-canvas chart-canvas--compare"
-              role="img"
-              aria-label="Illustrative comparison of three sample index paths"
-            ></canvas>
-          </div>
-        </div>
-      </section>
-
-      <!-- Method -->
-      <section class="section section--method" id="method" aria-labelledby="method-title">
-        <div class="section__inner">
-          <header class="section__header" data-reveal>
-            <p class="eyebrow">Method</p>
-            <h2 id="method-title">Three habits of clearer market reading</h2>
-            <p class="section__body">
-              Charts without theater. A practice for noticing what matters.
-            </p>
-          </header>
-          <ol class="method-list">
-            <li class="method-list__item" data-reveal>
-              <span class="method-list__num" aria-hidden="true">01</span>
-              <div>
-                <h3>Orient to the index</h3>
-                <p>
-                  Start with the broad field—how major indices frame the day—before
-                  chasing a single name.
-                </p>
-              </div>
-            </li>
-            <li class="method-list__item" data-reveal data-reveal-delay="80">
-              <span class="method-list__num" aria-hidden="true">02</span>
-              <div>
-                <h3>Separate signal from theater</h3>
-                <p>
-                  Headlines amplify motion. Meridian favors structure: sectors,
-                  timeframes, and what changed versus what merely moved.
-                </p>
-              </div>
-            </li>
-            <li class="method-list__item" data-reveal data-reveal-delay="160">
-              <span class="method-list__num" aria-hidden="true">03</span>
-              <div>
-                <h3>Keep the ledger human</h3>
-                <p>
-                  Numbers without narrative are noise. Pair sample figures with
-                  plain language—and never confuse illustration with advice.
-                </p>
-              </div>
-            </li>
-          </ol>
-        </div>
-      </section>
-
-      <!-- Indices with sparklines -->
-      <section class="section section--indices" id="indices" aria-labelledby="indices-title">
-        <div class="section__inner section__inner--wide">
-          <header class="section__header" data-reveal>
-            <p class="eyebrow">Overview</p>
-            <h2 id="indices-title">Featured indices</h2>
-            <p class="section__body">
-              Sample figures and sparklines for education only. Not live market data.
-              Not a recommendation to buy or sell.
-            </p>
-            <p class="sample-banner" role="note">
-              <strong>Sample data</strong> · Illustrative values · Charts are simulated
-            </p>
-          </header>
-
-          <div class="indices" role="table" aria-label="Sample index overview with sparklines">
-            <div class="indices__row indices__row--head" role="row">
-              <span role="columnheader">Index</span>
-              <span role="columnheader">Path</span>
-              <span role="columnheader">Level</span>
-              <span role="columnheader">Session</span>
-              <span role="columnheader">Note</span>
-            </div>
-            <div class="indices__row" role="row" data-reveal data-index="spx">
-              <span role="cell" class="indices__name">S&amp;P 500</span>
-              <span role="cell" class="indices__spark">
-                <canvas data-spark="spx" width="120" height="40" aria-hidden="true"></canvas>
-              </span>
-              <span role="cell" class="indices__level">5,412.80</span>
-              <span role="cell" class="indices__chg indices__chg--up">+0.42%</span>
-              <span role="cell" class="indices__note">Broad U.S. large-cap field</span>
-            </div>
-            <div class="indices__row" role="row" data-reveal data-reveal-delay="60" data-index="ndx">
-              <span role="cell" class="indices__name">Nasdaq Composite</span>
-              <span role="cell" class="indices__spark">
-                <canvas data-spark="ndx" width="120" height="40" aria-hidden="true"></canvas>
-              </span>
-              <span role="cell" class="indices__level">17,086.40</span>
-              <span role="cell" class="indices__chg indices__chg--up">+0.61%</span>
-              <span role="cell" class="indices__note">Growth &amp; technology tilt</span>
-            </div>
-            <div class="indices__row" role="row" data-reveal data-reveal-delay="120" data-index="dji">
-              <span role="cell" class="indices__name">Dow Jones Industrial</span>
-              <span role="cell" class="indices__spark">
-                <canvas data-spark="dji" width="120" height="40" aria-hidden="true"></canvas>
-              </span>
-              <span role="cell" class="indices__level">39,210.15</span>
-              <span role="cell" class="indices__chg indices__chg--down">−0.18%</span>
-              <span role="cell" class="indices__note">Blue-chip industrial pulse</span>
-            </div>
-            <div class="indices__row" role="row" data-reveal data-reveal-delay="180" data-index="ukx">
-              <span role="cell" class="indices__name">FTSE 100</span>
-              <span role="cell" class="indices__spark">
-                <canvas data-spark="ukx" width="120" height="40" aria-hidden="true"></canvas>
-              </span>
-              <span role="cell" class="indices__level">8,154.20</span>
-              <span role="cell" class="indices__chg indices__chg--up">+0.24%</span>
-              <span role="cell" class="indices__note">U.K. large-cap ledger</span>
-            </div>
-            <div class="indices__row" role="row" data-reveal data-reveal-delay="240" data-index="nk">
-              <span role="cell" class="indices__name">Nikkei 225</span>
-              <span role="cell" class="indices__spark">
-                <canvas data-spark="nk" width="120" height="40" aria-hidden="true"></canvas>
-              </span>
-              <span role="cell" class="indices__level">38,487.90</span>
-              <span role="cell" class="indices__chg indices__chg--down">−0.33%</span>
-              <span role="cell" class="indices__note">Tokyo session atmosphere</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Stories over skyline -->
+      <!-- Stories -->
       <section class="section section--stories" id="stories" aria-labelledby="stories-title">
         <div class="stories-stage">
           <img
@@ -288,34 +250,22 @@
               <li data-reveal>
                 <article class="story">
                   <p class="story__meta">Essay · 8 min</p>
-                  <h3>
-                    <a href="#subscribe">What an index actually indexes</a>
-                  </h3>
-                  <p>
-                    Weighting, composition, and why “the market” is never one thing.
-                  </p>
+                  <h3><a href="#subscribe">What an index actually indexes</a></h3>
+                  <p>Weighting, composition, and why “the market” is never one thing.</p>
                 </article>
               </li>
               <li data-reveal data-reveal-delay="80">
                 <article class="story">
                   <p class="story__meta">Briefing · 5 min</p>
-                  <h3>
-                    <a href="#subscribe">Volatility as weather, not verdict</a>
-                  </h3>
-                  <p>
-                    How to describe a restless session without turning it into a plot twist.
-                  </p>
+                  <h3><a href="#subscribe">Volatility as weather, not verdict</a></h3>
+                  <p>How to describe a restless session without a plot twist.</p>
                 </article>
               </li>
               <li data-reveal data-reveal-delay="160">
                 <article class="story">
                   <p class="story__meta">Atlas · 12 min</p>
-                  <h3>
-                    <a href="#subscribe">A quiet map of opening auctions</a>
-                  </h3>
-                  <p>
-                    The first minutes of a session, and the information they withhold.
-                  </p>
+                  <h3><a href="#subscribe">A quiet map of opening auctions</a></h3>
+                  <p>The first minutes of a session, and what they withhold.</p>
                 </article>
               </li>
             </ul>
@@ -323,14 +273,13 @@
         </div>
       </section>
 
-      <!-- CTA -->
       <section class="section section--cta" id="subscribe" aria-labelledby="cta-title">
         <div class="section__inner section__inner--cta" data-reveal>
           <p class="eyebrow">Stay oriented</p>
           <h2 id="cta-title">Read markets with Meridian.</h2>
           <p class="section__body">
-            Editorial briefings on indices and discovery—sample charts labeled,
-            never sold as live advice. Built for clarity, not velocity.
+            Live charts for discovery. Editorial framing for clarity. Never sold
+            as personalized financial advice.
           </p>
           <form class="subscribe" id="subscribe-form" novalidate>
             <label class="visually-hidden" for="email">Email address</label>
@@ -346,8 +295,8 @@
           </form>
           <p class="form-note" id="form-status" role="status" aria-live="polite"></p>
           <p class="legal-note">
-            Meridian is an editorial concept site. Charts and levels are illustrative
-            samples. Nothing here is financial advice or a solicitation to trade.
+            Market data via TradingView and public quote endpoints. Meridian is an
+            editorial concept site—not a broker, and not investment advice.
           </p>
         </div>
       </section>
@@ -359,7 +308,7 @@
           <span class="brand__mark" aria-hidden="true"></span>
           <span class="brand__name">Meridian</span>
         </div>
-        <p>© <span id="year"></span> Meridian. Markets as craft.</p>
+        <p>© <span id="year"></span> Meridian. Charts stream live; decisions stay yours.</p>
       </div>
     </footer>
 

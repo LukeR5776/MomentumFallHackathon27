@@ -34,5 +34,5 @@ npm run preview
 - `public/images/` — editorial photography (exchange floor, desk, skyline)
 - `public/favicon.svg`
 
-Charts animate sample OHLC series and are labeled as illustrative throughout.
-Independent from the Matter.js hackathon app at the repo root.
+Live charts and quotes stream via TradingView public widgets (candles, volume, MAs).
+Independent from the Matter.js hackathon app at the repo root. Not financial advice.
