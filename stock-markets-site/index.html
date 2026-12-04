@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Meridian — an editorial guide to stock markets as craft, clarity, and discovery. Sample data only; not financial advice."
+    />
+    <title>Meridian — Markets, clearly</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Syne:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header" data-reveal>
+      <div class="site-header__inner">
+        <a class="brand" href="#top" aria-label="Meridian home">
+          <span class="brand__mark" aria-hidden="true"></span>
+          <span class="brand__name">Meridian</span>
+        </a>
+        <nav class="nav" aria-label="Primary">
+          <a href="#craft">Craft</a>
+          <a href="#method">Method</a>
+          <a href="#indices">Indices</a>
+          <a href="#stories">Stories</a>
+        </nav>
+        <a class="btn btn--ghost" href="#subscribe">Begin reading</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- Hero: brand, headline, sentence, CTA, one dominant visual -->
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <div class="hero__copy" data-reveal>
+          <p class="brand-lockup">Meridian</p>
+          <h1 id="hero-title">Markets made legible.</h1>
+          <p class="hero__lede">
+            An editorial lens on indices, discovery, and the quiet craft of
+            reading price without the noise.
+          </p>
+          <div class="cta-group">
+            <a class="btn btn--primary" href="#craft">Explore the craft</a>
+            <a class="btn btn--ghost" href="#indices">View sample indices</a>
+          </div>
+        </div>
+        <div class="hero__visual" data-reveal data-reveal-delay="120" aria-hidden="true">
+          <svg
+            class="hero-chart"
+            viewBox="0 0 720 520"
+            role="img"
+            focusable="false"
+          >
+            <defs>
+              <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="var(--mist-deep)" />
+                <stop offset="100%" stop-color="var(--mist)" />
+              </linearGradient>
+              <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="var(--verdigris)" stop-opacity="0.28" />
+                <stop offset="100%" stop-color="var(--verdigris)" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <rect width="720" height="520" fill="url(#sky)" rx="0" />
+            <!-- Horizon architecture: trading floor silhouette -->
+            <g class="hero-chart__skyline" fill="var(--ink)" opacity="0.08">
+              <rect x="40" y="300" width="48" height="180" />
+              <rect x="100" y="250" width="36" height="230" />
+              <rect x="148" y="280" width="56" height="200" />
+              <rect x="220" y="210" width="42" height="270" />
+              <rect x="278" y="260" width="70" height="220" />
+              <rect x="360" y="190" width="50" height="290" />
+              <rect x="424" y="240" width="38" height="240" />
+              <rect x="478" y="220" width="64" height="260" />
+              <rect x="556" y="270" width="44" height="210" />
+              <rect x="616" y="230" width="52" height="250" />
+            </g>
+            <!-- Grid -->
+            <g stroke="var(--ink)" stroke-opacity="0.06" stroke-width="1">
+              <line x1="0" y1="130" x2="720" y2="130" />
+              <line x1="0" y1="210" x2="720" y2="210" />
+              <line x1="0" y1="290" x2="720" y2="290" />
+              <line x1="0" y1="370" x2="720" y2="370" />
+              <line x1="120" y1="60" x2="120" y2="460" />
+              <line x1="280" y1="60" x2="280" y2="460" />
+              <line x1="440" y1="60" x2="440" y2="460" />
+              <line x1="600" y1="60" x2="600" y2="460" />
+            </g>
+            <!-- Area + path -->
+            <path
+              class="hero-chart__area"
+              d="M40 360 C 110 340, 150 280, 210 300 S 300 220, 360 240 S 450 180, 510 200 S 600 140, 680 160 L 680 460 L 40 460 Z"
+              fill="url(#fill)"
+            />
+            <path
+              class="hero-chart__line"
+              d="M40 360 C 110 340, 150 280, 210 300 S 300 220, 360 240 S 450 180, 510 200 S 600 140, 680 160"
+              fill="none"
+              stroke="var(--verdigris)"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle class="hero-chart__pulse" cx="680" cy="160" r="6" fill="var(--verdigris)" />
+          </svg>
+          <p class="hero__caption">Illustrative market atmosphere — not a live feed</p>
+        </div>
+      </section>
+
+      <!-- Narrative -->
+      <section class="section section--narrative" id="craft" aria-labelledby="craft-title">
+        <div class="section__inner" data-reveal>
+          <p class="eyebrow">The craft</p>
+          <h2 id="craft-title">Price is a language. Meridian helps you hear it.</h2>
+          <p class="section__body">
+            Stock markets are more than tickers and alerts. They are a living
+            record of attention, capital, and collective judgment. Meridian is
+            an editorial space for that atmosphere—structured explanation,
+            calm typography, and context over urgency.
+          </p>
+        </div>
+      </section>
+
+      <!-- Method / how it works -->
+      <section class="section section--method" id="method" aria-labelledby="method-title">
+        <div class="section__inner">
+          <header class="section__header" data-reveal>
+            <p class="eyebrow">Method</p>
+            <h2 id="method-title">Three habits of clearer market reading</h2>
+            <p class="section__body">
+              No dashboards. No pressure. A practice for noticing what matters.
+            </p>
+          </header>
+          <ol class="method-list">
+            <li class="method-list__item" data-reveal>
+              <span class="method-list__num" aria-hidden="true">01</span>
+              <div>
+                <h3>Orient to the index</h3>
+                <p>
+                  Start with the broad field—how major indices frame the day—before
+                  chasing a single name.
+                </p>
+              </div>
+            </li>
+            <li class="method-list__item" data-reveal data-reveal-delay="80">
+              <span class="method-list__num" aria-hidden="true">02</span>
+              <div>
+                <h3>Separate signal from theater</h3>
+                <p>
+                  Headlines amplify motion. Meridian favors structure: sectors,
+                  timeframes, and what changed versus what merely moved.
+                </p>
+              </div>
+            </li>
+            <li class="method-list__item" data-reveal data-reveal-delay="160">
+              <span class="method-list__num" aria-hidden="true">03</span>
+              <div>
+                <h3>Keep the ledger human</h3>
+                <p>
+                  Numbers without narrative are noise. Pair sample figures with
+                  plain language—and never confuse illustration with advice.
+                </p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- Indices overview — sample data clearly marked -->
+      <section class="section section--indices" id="indices" aria-labelledby="indices-title">
+        <div class="section__inner">
+          <header class="section__header" data-reveal>
+            <p class="eyebrow">Overview</p>
+            <h2 id="indices-title">Featured indices</h2>
+            <p class="section__body">
+              Sample figures for layout and education only. Not live market data.
+              Not a recommendation to buy or sell.
+            </p>
+            <p class="sample-banner" role="note">
+              <strong>Sample data</strong> · Illustrative values as of a fictional session
+            </p>
+          </header>
+
+          <div class="indices" role="table" aria-label="Sample index overview">
+            <div class="indices__row indices__row--head" role="row">
+              <span role="columnheader">Index</span>
+              <span role="columnheader">Level</span>
+              <span role="columnheader">Session</span>
+              <span role="columnheader">Note</span>
+            </div>
+            <div class="indices__row" role="row" data-reveal>
+              <span role="cell" class="indices__name">S&amp;P 500</span>
+              <span role="cell" class="indices__level">5,412.80</span>
+              <span role="cell" class="indices__chg indices__chg--up">+0.42%</span>
+              <span role="cell" class="indices__note">Broad U.S. large-cap field</span>
+            </div>
+            <div class="indices__row" role="row" data-reveal data-reveal-delay="60">
+              <span role="cell" class="indices__name">Nasdaq Composite</span>
+              <span role="cell" class="indices__level">17,086.40</span>
+              <span role="cell" class="indices__chg indices__chg--up">+0.61%</span>
+              <span role="cell" class="indices__note">Growth &amp; technology tilt</span>
+            </div>
+            <div class="indices__row" role="row" data-reveal data-reveal-delay="120">
+              <span role="cell" class="indices__name">Dow Jones Industrial</span>
+              <span role="cell" class="indices__level">39,210.15</span>
+              <span role="cell" class="indices__chg indices__chg--down">−0.18%</span>
+              <span role="cell" class="indices__note">Blue-chip industrial pulse</span>
+            </div>
+            <div class="indices__row" role="row" data-reveal data-reveal-delay="180">
+              <span role="cell" class="indices__name">FTSE 100</span>
+              <span role="cell" class="indices__level">8,154.20</span>
+              <span role="cell" class="indices__chg indices__chg--up">+0.24%</span>
+              <span role="cell" class="indices__note">U.K. large-cap ledger</span>
+            </div>
+            <div class="indices__row" role="row" data-reveal data-reveal-delay="240">
+              <span role="cell" class="indices__name">Nikkei 225</span>
+              <span role="cell" class="indices__level">38,487.90</span>
+              <span role="cell" class="indices__chg indices__chg--down">−0.33%</span>
+              <span role="cell" class="indices__note">Tokyo session atmosphere</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Featured stories -->
+      <section class="section section--stories" id="stories" aria-labelledby="stories-title">
+        <div class="section__inner">
+          <header class="section__header" data-reveal>
+            <p class="eyebrow">Field notes</p>
+            <h2 id="stories-title">Featured stories</h2>
+            <p class="section__body">
+              Long-form pieces on how markets feel from the floor to the chart.
+            </p>
+          </header>
+          <ul class="stories">
+            <li data-reveal>
+              <article class="story">
+                <p class="story__meta">Essay · 8 min</p>
+                <h3>
+                  <a href="#subscribe">What an index actually indexes</a>
+                </h3>
+                <p>
+                  Weighting, composition, and why “the market” is never one thing.
+                </p>
+              </article>
+            </li>
+            <li data-reveal data-reveal-delay="80">
+              <article class="story">
+                <p class="story__meta">Briefing · 5 min</p>
+                <h3>
+                  <a href="#subscribe">Volatility as weather, not verdict</a>
+                </h3>
+                <p>
+                  How to describe a restless session without turning it into a plot twist.
+                </p>
+              </article>
+            </li>
+            <li data-reveal data-reveal-delay="160">
+              <article class="story">
+                <p class="story__meta">Atlas · 12 min</p>
+                <h3>
+                  <a href="#subscribe">A quiet map of opening auctions</a>
+                </h3>
+                <p>
+                  The first minutes of a session, and the information they withhold.
+                </p>
+              </article>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <section class="section section--cta" id="subscribe" aria-labelledby="cta-title">
+        <div class="section__inner section__inner--cta" data-reveal>
+          <p class="eyebrow">Stay oriented</p>
+          <h2 id="cta-title">Read markets with Meridian.</h2>
+          <p class="section__body">
+            Editorial briefings on indices and discovery—sample data labeled,
+            never sold as live advice. Built for clarity, not velocity.
+          </p>
+          <form class="subscribe" id="subscribe-form" novalidate>
+            <label class="visually-hidden" for="email">Email address</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              placeholder="you@example.com"
+              required
+            />
+            <button class="btn btn--primary" type="submit">Request the brief</button>
+          </form>
+          <p class="form-note" id="form-status" role="status" aria-live="polite"></p>
+          <p class="legal-note">
+            Meridian is an editorial concept site. Nothing here is financial advice
+            or a solicitation to trade.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="site-footer__inner">
+        <div class="brand brand--footer">
+          <span class="brand__mark" aria-hidden="true"></span>
+          <span class="brand__name">Meridian</span>
+        </div>
+        <p>© <span id="year"></span> Meridian. Markets as craft.</p>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
