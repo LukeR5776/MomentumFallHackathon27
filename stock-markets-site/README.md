@@ -29,7 +29,10 @@ npm run preview
 
 - `index.html` — semantic single-page layout
 - `src/styles.css` — design system (CSS variables)
-- `src/main.js` — reveal motion + demo subscribe form
-- `public/` — favicon
+- `src/main.js` — reveal motion, charts bootstrap, demo form
+- `src/charts.js` — illustrative candlestick / sparkline / compare canvases
+- `public/images/` — editorial photography (exchange floor, desk, skyline)
+- `public/favicon.svg`
 
+Charts animate sample OHLC series and are labeled as illustrative throughout.
 Independent from the Matter.js hackathon app at the repo root.
