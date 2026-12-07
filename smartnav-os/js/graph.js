@@ -53,7 +53,7 @@ export function chargers() {
 }
 
 /** Live edge weights from UI toggles. */
-export function liveEdges(flags) {
+export function liveEdges(flags = {}) {
   const edges = expandEdges();
   return edges.map((e) => {
     let traffic = e.baseTraffic;

@@ -67,7 +67,10 @@ export function advanceAlongRoute(polyline, progress) {
   return { ...last, seg: segs.length - 1, t: 1, total };
 }
 
-export function updateSensors(state, truePose, opts) {
+export function updateSensors(state, truePose, opts = {}) {
+  if (!truePose || !Number.isFinite(truePose.x) || !Number.isFinite(truePose.y)) {
+    return state;
+  }
   const { tunnelEnabled, routeEdges, edgeIndex, privacyFuzz } = opts;
   const edge = routeEdges?.[edgeIndex];
   const inTunnel = !!(tunnelEnabled && edge?.tunnel);

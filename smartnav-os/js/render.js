@@ -20,11 +20,16 @@ const COLORS = {
 export function resizeCanvas(canvas) {
   const rect = canvas.getBoundingClientRect();
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const cssW = Math.max(320, rect.width);
-  const cssH = Math.max(360, rect.width * 0.62);
-  canvas.width = Math.round(cssW * dpr);
-  canvas.height = Math.round(cssH * dpr);
-  canvas.style.height = `${cssH}px`;
+  const cssW = Math.max(320, rect.width || canvas.clientWidth || 640);
+  const cssH = Math.max(360, (rect.width || cssW) * 0.62);
+  const needW = Math.round(cssW * dpr);
+  const needH = Math.round(cssH * dpr);
+  // Only reset the bitmap when size actually changes — avoids per-frame flicker/jank.
+  if (canvas.width !== needW || canvas.height !== needH) {
+    canvas.width = needW;
+    canvas.height = needH;
+    canvas.style.height = `${cssH}px`;
+  }
   const ctx = canvas.getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   return { ctx, width: cssW, height: cssH };
@@ -100,13 +105,14 @@ export function drawScene(canvas, model) {
   }
 
   // route highlight with draw animation
-  if (route?.edges?.length) {
+  if (route?.ok && route?.edges?.length) {
     const reveal = route.reveal ?? 1;
-    const count = Math.ceil(route.edges.length * reveal);
+    const count = Math.min(route.edges.length, Math.ceil(route.edges.length * reveal));
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     for (let i = 0; i < count; i++) {
       const e = route.edges[i];
+      if (!e || !NODES[e.from] || !NODES[e.to]) continue;
       const a = m.tx(NODES[e.from].x, NODES[e.from].y);
       const b = m.tx(NODES[e.to].x, NODES[e.to].y);
       let tEnd = 1;

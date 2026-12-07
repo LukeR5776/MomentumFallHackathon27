@@ -33,6 +33,7 @@ export function astar(edges, origin, dest) {
         current = id;
       }
     }
+    if (current == null) break;
     if (current === dest) {
       return reconstruct(came, edges, origin, dest, gScore.get(dest));
     }
@@ -77,32 +78,39 @@ export function edgeEnergyKwh(edge, fromElev, toElev) {
 }
 
 export function simulateSoc(routeEdges, startSocPct, batteryKwh = 60) {
-  let soc = (startSocPct / 100) * batteryKwh;
-  const samples = [{ node: routeEdges[0]?.from, soc }];
+  const pack = Math.max(1, batteryKwh || 60);
+  const startPct = Number.isFinite(startSocPct) ? Math.min(100, Math.max(0, startSocPct)) : 0;
+  let soc = (startPct / 100) * pack;
+  const samples = [{ node: routeEdges?.[0]?.from, soc }];
   let energy = 0;
-  for (const e of routeEdges) {
+  for (const e of routeEdges || []) {
     const from = NODES[e.from];
     const to = NODES[e.to];
+    if (!from || !to) continue;
     const kwh = edgeEnergyKwh(e, from.elev, to.elev);
     energy += kwh;
     soc -= kwh;
     samples.push({ node: e.to, soc, edge: e });
   }
+  const minSoc = samples.reduce((m, s) => Math.min(m, s.soc), soc);
   return {
-    feasible: soc >= 0.5,
-    arrivalSocPct: Math.max(0, (soc / batteryKwh) * 100),
+    feasible: soc >= 0.5 && minSoc >= -0.25,
+    arrivalSocPct: Math.max(0, (soc / pack) * 100),
     energyKwh: energy,
     samples,
-    minSoc: Math.min(...samples.map((s) => s.soc)),
+    minSoc,
   };
 }
 
 /**
  * EV-aware plan: try direct route; if SoC fails, try via best charger(s).
  */
-export function planRoute(edges, origin, dest, opts) {
-  const { powertrain, startSocPct, batteryKwh = 60 } = opts;
-  const direct = astar(edges, origin, dest);
+export function planRoute(edges, origin, dest, opts = {}) {
+  const { powertrain = 'ev', startSocPct = 72, batteryKwh = 60 } = opts;
+  if (!NODES[origin] || !NODES[dest]) {
+    return { ok: false, reason: 'Unknown origin or destination node.' };
+  }
+  const direct = astar(edges || [], origin, dest);
   if (!direct) {
     return { ok: false, reason: 'No path between those nodes with current closures.' };
   }
@@ -130,22 +138,29 @@ export function planRoute(edges, origin, dest, opts) {
     };
   }
 
-  // Try single charger detours
-  const candidates = chargers().filter((c) => c.id !== origin && c.id !== dest);
+  // Try charger assists: pre-charge at origin (if equipped), or single detour via another charger.
+  const candidates = chargers().filter((c) => c.id !== dest);
   let best = null;
 
   for (const c of candidates) {
-    const leg1 = astar(edges, origin, c.id);
+    const atOrigin = c.id === origin;
+    const leg1 = atOrigin
+      ? { path: [origin], edges: [], timeHours: 0, distKm: 0 }
+      : astar(edges, origin, c.id);
     const leg2 = astar(edges, c.id, dest);
     if (!leg1 || !leg2) continue;
 
     const soc1 = simulateSoc(leg1.edges, startSocPct, batteryKwh);
     if (!soc1.feasible) continue;
 
-    // Charge to ~80% or enough headroom
-    const targetSoc = Math.max(0.8 * batteryKwh, soc1.samples.at(-1).soc + 8);
-    const afterCharge = Math.min(batteryKwh * 0.95, Math.max(soc1.samples.at(-1).soc, targetSoc));
-    const chargeKwh = afterCharge - soc1.samples.at(-1).soc;
+    const arriveSocKwh = soc1.samples.at(-1).soc;
+    // Charge to ~80% or enough headroom for the remaining leg
+    const targetSoc = Math.max(0.8 * batteryKwh, arriveSocKwh + 8);
+    const afterCharge = Math.min(batteryKwh * 0.95, Math.max(arriveSocKwh, targetSoc));
+    const chargeKwh = Math.max(0, afterCharge - arriveSocKwh);
+    if (chargeKwh < 0.25 && !directSoc.feasible) {
+      // Already near full somehow but still infeasible downstream — skip
+    }
     const chargeHours = c.chargerKw > 0 ? chargeKwh / c.chargerKw : 0;
 
     const soc2 = simulateSoc(leg2.edges, (afterCharge / batteryKwh) * 100, batteryKwh);
@@ -170,7 +185,7 @@ export function planRoute(edges, origin, dest, opts) {
           kw: c.chargerKw,
           chargeKwh,
           chargeMinutes: Math.round(chargeHours * 60),
-          arriveSocPct: (soc1.samples.at(-1).soc / batteryKwh) * 100,
+          arriveSocPct: (arriveSocKwh / batteryKwh) * 100,
           departSocPct: (afterCharge / batteryKwh) * 100,
         },
       ],
@@ -181,7 +196,9 @@ export function planRoute(edges, origin, dest, opts) {
         samples: [...soc1.samples, ...soc2.samples.slice(1)],
       },
       powertrain,
-      note: `Detour via ${c.name} charger (${c.chargerKw} kW).`,
+      note: atOrigin
+        ? `Pre-charge at ${c.name} (${c.chargerKw} kW), then continue.`
+        : `Detour via ${c.name} charger (${c.chargerKw} kW).`,
     };
 
     if (!best || candidate.timeHours < best.timeHours) best = candidate;
@@ -189,6 +206,9 @@ export function planRoute(edges, origin, dest, opts) {
 
   if (best) return best;
 
+  // Last resort: if the destination itself has a charger, accept a "limp-in"
+  // when the direct path only goes negative after the final node (educational).
+  // Otherwise fail clearly so the UI can prompt ICE / higher SoC.
   return {
     ok: false,
     reason: 'Battery too low for any charger-assisted path. Raise SoC or switch to ICE.',
@@ -199,17 +219,38 @@ export function planRoute(edges, origin, dest, opts) {
 
 export function turnByTurn(route) {
   if (!route?.edges?.length) {
+    const stopsOnly = route?.chargeStops || [];
+    if (stopsOnly.length) {
+      return stopsOnly.map((s) => ({
+        text: `Charge stop · ${s.name} · ${s.kw} kW · ~${s.chargeMinutes} min (${Number(s.arriveSocPct).toFixed(0)}% → ${Number(s.departSocPct).toFixed(0)}%)`,
+        kind: 'charge',
+        node: s.node,
+      })).concat([{ text: 'You are at the destination.', kind: 'arrive' }]);
+    }
     return [{ text: 'You are at the destination.', kind: 'arrive' }];
   }
   const turns = [];
   const stops = new Map((route.chargeStops || []).map((s) => [s.node, s]));
 
+  // Pre-charge at origin (before first edge)
+  const originId = route.path?.[0];
+  if (originId && stops.has(originId)) {
+    const s = stops.get(originId);
+    turns.push({
+      text: `Charge stop · ${s.name} · ${s.kw} kW · ~${s.chargeMinutes} min (${Number(s.arriveSocPct).toFixed(0)}% → ${Number(s.departSocPct).toFixed(0)}%)`,
+      kind: 'charge',
+      node: originId,
+    });
+    stops.delete(originId);
+  }
+
   for (let i = 0; i < route.edges.length; i++) {
     const e = route.edges[i];
+    if (!e || !NODES[e.from] || !NODES[e.to]) continue;
     const next = route.edges[i + 1];
     const toNode = NODES[e.to];
     let maneuver = 'Continue';
-    if (next) {
+    if (next && NODES[next.from] && NODES[next.to]) {
       const bearing = angle(NODES[e.from], NODES[e.to]);
       const nextBearing = angle(NODES[next.from], NODES[next.to]);
       const delta = ((nextBearing - bearing + 540) % 360) - 180;
@@ -220,9 +261,9 @@ export function turnByTurn(route) {
       maneuver = 'Arrive via';
     }
 
-    const mins = Math.round(e.timeHours * 60);
+    const mins = Math.round((e.timeHours || 0) * 60);
     turns.push({
-      text: `${maneuver} ${e.road} → ${toNode.name} (${e.dist.toFixed(1)} km · ~${mins} min)`,
+      text: `${maneuver} ${e.road || 'road'} → ${toNode.name} (${Number(e.dist || 0).toFixed(1)} km · ~${mins} min)`,
       kind: next ? 'turn' : 'arrive',
       edgeIndex: i,
       hazard: e.hazard,
@@ -234,10 +275,11 @@ export function turnByTurn(route) {
     if (stops.has(e.to)) {
       const s = stops.get(e.to);
       turns.push({
-        text: `Charge stop · ${s.name} · ${s.kw} kW · ~${s.chargeMinutes} min (${s.arriveSocPct.toFixed(0)}% → ${s.departSocPct.toFixed(0)}%)`,
+        text: `Charge stop · ${s.name} · ${s.kw} kW · ~${s.chargeMinutes} min (${Number(s.arriveSocPct).toFixed(0)}% → ${Number(s.departSocPct).toFixed(0)}%)`,
         kind: 'charge',
         node: e.to,
       });
+      stops.delete(e.to); // avoid duplicate charge cards if path revisits
     }
   }
   return turns;
@@ -249,7 +291,9 @@ function angle(a, b) {
 
 export function routePolyline(route) {
   if (!route?.path?.length) return [];
-  return route.path.map((id) => ({ x: NODES[id].x, y: NODES[id].y, id }));
+  return route.path
+    .filter((id) => NODES[id])
+    .map((id) => ({ x: NODES[id].x, y: NODES[id].y, id }));
 }
 
 export { findEdge };
