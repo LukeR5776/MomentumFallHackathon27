@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SmartNav OS — Live navigation & telemetry</title>
+  <meta name="description" content="Educational simulator for GNSS fusion, map matching, EV energy routing, and V2X guidance." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%230b6e7a' width='32' height='32' rx='6'/%3E%3Cpath fill='%23fff' d='M8 22 L16 8 L24 22 Z'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#simulator">Skip to simulator</a>
+
+  <header class="hero" id="top">
+    <div class="hero-atmosphere" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <p class="brand">SmartNav</p>
+      <h1>Live navigation, taught by a city graph</h1>
+      <p class="lede">
+        Sensor fusion, map matching, EV energy routing, and V2X guidance —
+        demonstrated on one sample street network.
+      </p>
+      <div class="hero-cta">
+        <a class="btn primary" href="#simulator">Start simulation</a>
+        <a class="btn ghost" href="#learn">How it works</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="workspace" id="simulator" aria-label="Navigation simulator">
+      <div class="workspace-grid">
+        <aside class="panel controls-panel" aria-label="Route controls">
+          <h2 class="panel-title">Route desk</h2>
+
+          <label class="field">
+            <span>Origin</span>
+            <select id="origin"></select>
+          </label>
+          <label class="field">
+            <span>Destination</span>
+            <select id="destination"></select>
+          </label>
+
+          <fieldset class="field-group">
+            <legend>Powertrain</legend>
+            <div class="segmented" role="radiogroup" aria-label="Powertrain">
+              <button type="button" class="seg active" data-power="ev" aria-pressed="true">EV</button>
+              <button type="button" class="seg" data-power="ice" aria-pressed="false">ICE</button>
+            </div>
+          </fieldset>
+
+          <label class="field" id="battery-field">
+            <span>Battery SoC <strong id="battery-readout">72%</strong></span>
+            <input type="range" id="battery" min="5" max="100" step="1" value="72" />
+          </label>
+
+          <fieldset class="field-group">
+            <legend>Live conditions</legend>
+            <label class="toggle">
+              <input type="checkbox" id="traffic-main" />
+              <span>Heavy traffic · Main Ave</span>
+            </label>
+            <label class="toggle">
+              <input type="checkbox" id="traffic-summit" />
+              <span>Heavy traffic · Summit Hwy</span>
+            </label>
+            <label class="toggle">
+              <input type="checkbox" id="v2x-hazard" />
+              <span>V2X construction · B→C</span>
+            </label>
+            <label class="toggle">
+              <input type="checkbox" id="tunnel-dr" checked />
+              <span>Tunnel dead reckoning</span>
+            </label>
+            <label class="toggle">
+              <input type="checkbox" id="privacy-mode" />
+              <span>Privacy mode (trip fuzz)</span>
+            </label>
+          </fieldset>
+
+          <div class="control-actions">
+            <button type="button" class="btn primary block" id="plan-route">Plan route</button>
+            <button type="button" class="btn ghost block" id="drive-btn" disabled title="Plan a feasible route first">Drive</button>
+            <button type="button" class="btn ghost block" id="reset-btn">Reset pose</button>
+          </div>
+
+          <p class="hint" id="route-hint">Pick origin and destination, then plan. Sample city graph — no live GNSS.</p>
+        </aside>
+
+        <div class="map-stage">
+          <div class="map-chrome">
+            <div class="hud" id="hud" aria-live="polite">
+              <p class="hud-next" id="hud-next">Plan a route to begin guidance</p>
+              <p class="hud-sub" id="hud-sub">Map-matched pose · dual-frequency GNSS when outdoors</p>
+            </div>
+            <div class="badges" id="status-badges">
+              <span class="badge" id="badge-gnss">GNSS L1+L5</span>
+              <span class="badge muted" id="badge-privacy" hidden>Privacy on</span>
+              <span class="badge warn" id="badge-spat" hidden>SPaT · —</span>
+            </div>
+          </div>
+          <canvas id="map" width="900" height="560" role="img" aria-label="Sample city road map with route and vehicle pose"></canvas>
+          <div class="legend" aria-hidden="true">
+            <span><i class="swatch road"></i>Road</span>
+            <span><i class="swatch route"></i>Route</span>
+            <span><i class="swatch gps"></i>Raw GPS</span>
+            <span><i class="swatch fused"></i>Fused / matched</span>
+            <span><i class="swatch charge"></i>Charger</span>
+          </div>
+        </div>
+
+        <aside class="panel telemetry-panel" aria-label="Telemetry">
+          <h2 class="panel-title">Telemetry</h2>
+          <dl class="metrics">
+            <div><dt>Travel time</dt><dd id="m-time">—</dd></div>
+            <div><dt>Arrival SoC</dt><dd id="m-soc">—</dd></div>
+            <div><dt>Map-match error</dt><dd id="m-match">—</dd></div>
+            <div><dt>Kalman σ</dt><dd id="m-sigma">—</dd></div>
+            <div><dt>Energy / trip</dt><dd id="m-energy">—</dd></div>
+            <div><dt>Charge stops</dt><dd id="m-stops">—</dd></div>
+          </dl>
+
+          <h3 class="subhead">Turn-by-turn</h3>
+          <ol class="turns" id="turns" aria-label="Turn by turn list">
+            <li class="empty">No active route</li>
+          </ol>
+
+          <h3 class="subhead">Guidance feed</h3>
+          <ul class="feed" id="feed" aria-live="polite">
+            <li>Waiting for plan…</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <section class="learn" id="learn" aria-labelledby="learn-title">
+      <div class="learn-inner">
+        <h2 id="learn-title">Six pillars of smart navigation</h2>
+        <p class="learn-lede">Short explainers — the sim above exercises each idea on a tiny directed graph.</p>
+        <div class="pillars">
+          <article>
+            <h3>1 · Positioning &amp; fusion</h3>
+            <p>Dual-frequency multi-constellation GNSS (L1+L5) is sharp outdoors. In the tunnel, raw GPS is denied; IMU dead reckoning drifts and uncertainty grows until lock returns.</p>
+          </article>
+          <article>
+            <h3>2 · Spatial data &amp; maps</h3>
+            <p>A directed road graph (nodes + weighted edges) carries distance, free-flow speed, traffic, and hazards. Map matching snaps the fused estimate onto the nearest traversable segment.</p>
+          </article>
+          <article>
+            <h3>3 · Routing &amp; telemetry</h3>
+            <p>A* finds least-time paths with live edge weights. Production stacks often add contraction hierarchies (CH) or customizable route planning (CRP). EV mode adds SoC, elevation/regen, and charger stops.</p>
+          </article>
+          <article>
+            <h3>4 · V2X / ADAS</h3>
+            <p>Toggle a construction hazard on B→C; the planner avoids or flags it. A sample intersection shows simulated SPaT / GLOSA countdown messaging in the HUD.</p>
+          </article>
+          <article>
+            <h3>5 · HMI &amp; safety</h3>
+            <p>Progressive disclosure: one clear next action in the HUD, fuller turn list beside the map. Calm guidance beats dense gauges.</p>
+          </article>
+          <article>
+            <h3>6 · Security &amp; privacy</h3>
+            <p>Educational only: trip fuzzing coarsens reported location; differential privacy and GNSS anti-spoofing belong in real stacks — this demo does not fake hardened security.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <p><strong>SmartNav OS</strong> · sample city graph · educational simulator · no live vehicle data</p>
+      <p class="fine">Privacy footnotes: differential privacy can protect fleet probe counts; trip fuzzing reduces exact trajectory fidelity; anti-spoofing authenticates GNSS signals. None are security theater here — just labeled concepts.</p>
+    </footer>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
